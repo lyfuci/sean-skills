@@ -1,0 +1,50 @@
+---
+description: 在系统文件管理器里打开一个路径（WSL/Windows 用资源管理器，macOS 用 Finder，Linux 用桌面的文件管理器）。用户说"打开这个目录 / 打开文件夹 / 在资源管理器里打开 / 打开 xxx 所在位置 / open folder"，或给出一个路径要求打开时使用。支持常用位置别名：桌面/desktop、下载/downloads、文档/documents、图片/pictures、视频/videos、音乐/music、用户目录/userprofile，例如「打开桌面/报表.xlsx」。在 WSL 里这些别名指 Windows 用户自己的文件夹。给的是文件时，会打开它所在的目录并选中它。
+---
+
+# open-folder
+
+把一个路径交给系统文件管理器打开；是文件就打开所在目录并选中它。
+
+## 怎么调用
+
+```bash
+open-folder "<路径>"
+```
+
+- 命令由本插件的 `bin/` 提供，插件启用时会自动出现在 Bash 工具的 PATH 上。
+- **路径原样传，外面加双引号。** 不要自己先转换 Windows/WSL 写法，也不要自己把「桌面」展开成具体路径 —— 脚本会识别，并且知道桌面有没有被 OneDrive 重定向。
+- 用户在 `/local-tools:open-folder` 后面写的内容就是路径；什么都没写就打开当前工作目录（不带参数调用）。
+- 用户说「打开刚才那个文件 / 这个项目」时，用对话里最近提到的那个路径。
+- 拿不准会打开什么时，先跑 `open-folder --print "<路径>"`：它只打印要执行的命令（第一行是程序名），不弹窗口。
+
+## 能认的写法
+
+| 写法 | 例子 |
+|---|---|
+| 常用位置别名，可单独用，也可接子路径 | `桌面`、`桌面/报表.xlsx`、`下载\安装包`、`Desktop/x`、`documents` |
+| 本机路径 | `/home/x`、`~/x`、`./x`、`/mnt/c/x` |
+| Windows 路径（仅 WSL 和 Windows） | `C:\x`、`C:/x`、`C:`、`\\wsl.localhost\<发行版>\x`、`\\wsl$\<发行版>\x` |
+| 其他 | `file://` 链接、外面带引号的路径 |
+
+别名：桌面/desktop、下载/downloads、文档/documents、图片/pictures、视频/videos、音乐/music、用户目录/userprofile。英文不区分大小写。**如果当前目录下真的有一个叫「桌面」的文件或目录，以本地路径为准。**
+
+## 行为
+
+| 情况 | 结果 |
+|---|---|
+| 目录 | 直接打开 |
+| 文件 | 打开所在目录并选中这个文件 |
+| 不存在的路径 | 打开最近的、存在的上级目录，stderr 里有一句说明 —— **把这句转告用户** |
+| WSL 里别的发行版的 `\\wsl$\...`、网络共享、没挂载的盘符 | 本机检查不了，原样交给资源管理器 |
+
+## 各平台差异
+
+- **WSL / Windows**：`explorer.exe`。别名向 Windows 查询真实位置（含 OneDrive 重定向），结果缓存在 `~/.cache/open-folder/`；换了位置就跑 `open-folder --refresh 桌面`。
+- **macOS**：`open`，文件用 `open -R` 在 Finder 里选中。
+- **Linux**：目录用 `xdg-open`；选中文件优先走 `org.freedesktop.FileManager1.ShowItems`，不行就用 nautilus/dolphin 的 `--select`，再不行只打开所在目录。别名读 `xdg-user-dir`。
+
+## 注意
+
+- `explorer.exe` 打开成功时也返回退出码 1，脚本已经忽略它；**不要把没有输出当成失败**。
+- 窗口开在用户的桌面上，终端里看不到。调用后告诉用户打开的是哪个目录就行。

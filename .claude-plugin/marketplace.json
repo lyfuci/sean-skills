@@ -5,16 +5,19 @@
     "url": "https://github.com/lyfuci"
   },
   "description": "Personal Claude Code plugins: small self-made tools and skills.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "plugins": [
     {
-      "name": "wsl-tools",
-      "source": "./plugins/wsl-tools",
-      "description": "Small tools for driving Windows from WSL, starting with open-folder.",
-      "version": "0.1.0",
-      "displayName": "WSL tools",
-      "keywords": ["wsl", "windows", "explorer", "filesystem"],
+      "name": "local-tools",
+      "source": "./plugins/local-tools",
+      "description": "Small tools for the local desktop, starting with open-folder (WSL, Windows, macOS, Linux).",
+      "version": "0.2.0",
+      "displayName": "Local tools",
+      "keywords": ["file-manager", "explorer", "finder", "wsl", "desktop"],
       "category": "productivity"
     }
-  ]
+  ],
+  "renames": {
+    "wsl-tools": "local-tools"
+  }
 }
