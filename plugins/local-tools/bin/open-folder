@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+# open-folder — open a path in the system file manager, selecting it when it is a file.
+#
+# Platforms: WSL (Windows Explorer), native Windows (Git Bash / MSYS / Cygwin), macOS, Linux.
+#
+# Accepts:
+#   local paths        /home/x  ~/x  ./x  /mnt/c/x  C:\x  C:/x  C:  \\wsl.localhost\<distro>\x
+#                      \\wsl$\<distro>\x  file:// URLs, optionally wrapped in quotes
+#   well-known folders desktop 桌面 | downloads 下载 | documents 文档 | pictures 图片
+#                      videos 视频 | music 音乐 | userprofile 用户目录, alone or followed by a
+#                      path: 桌面/report.xlsx. On WSL these are the Windows user's folders.
+#                      A real local path with that name wins over the alias.
+# Behaviour:
+#   directory          opened
+#   file               its folder is opened with the file selected
+#   missing path       the nearest existing parent is opened, with a note on stderr
+#   unresolvable UNC   handed to Explorer as-is (another distro, a network share)
+#
+# Usage: open-folder [--print] [--refresh] [path]
+#   no path      current directory
+#   --print      print the command (program first, one argument per line) instead of running it
+#   --refresh    re-query the well-known folder locations and rewrite the cache
+# Environment:
+#   OPEN_FOLDER_PLATFORM   force wsl | windows | macos | linux (testing)
+set -euo pipefail
+
+print_only=0
+refresh=0
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --print) print_only=1; shift ;;
+    --refresh) refresh=1; shift ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+input=${1:-.}
+
+detect_platform() {
+  if [[ -n ${OPEN_FOLDER_PLATFORM:-} ]]; then
+    printf '%s\n' "$OPEN_FOLDER_PLATFORM"
+    return
+  fi
+  case "$(uname -s)" in
+    Darwin) echo macos ;;
+    MINGW* | MSYS* | CYGWIN*) echo windows ;;
+    Linux)
+      # $WSL_DISTRO_NAME is not always exported (e.g. under systemd), so check the kernel too.
+      if [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
+        echo wsl
+      else
+        echo linux
+      fi
+      ;;
+    *) echo linux ;;
+  esac
+}
+platform=$(detect_platform)
+
+die() {
+  echo "open-folder: $*" >&2
+  exit 1
+}
+
+run() {
+  if (( print_only )); then
+    printf '%s\n' "$@"
+    return 0
+  fi
+  "$@"
+}
+
+# ---- path conversion between the local filesystem and Windows -------------------------------
+
+to_local() { # Windows path -> local path; fails if it cannot be mapped
+  case $platform in
+    wsl) wslpath -u "$1" 2>/dev/null ;;
+    windows) if command -v cygpath >/dev/null; then cygpath -u "$1"; else printf '%s\n' "${1//\\//}"; fi ;;
+    *) return 1 ;;
+  esac
+}
+
+to_windows() { # local path -> Windows path
+  case $platform in
+    wsl) wslpath -w "$1" ;;
+    windows) if command -v cygpath >/dev/null; then cygpath -w "$1"; else printf '%s\n' "${1//\//\\}"; fi ;;
+  esac
+}
+
+is_windows_path() {
+  [[ $1 =~ ^[A-Za-z]:([\\/]|$) || $1 =~ ^(\\\\|//)[^\\/]+[\\/] ]]
+}
+
+# ---- well-known folders ---------------------------------------------------------------------
+
+folder_key() {
+  case "${1,,}" in
+    desktop | 桌面) echo DESKTOP ;;
+    downloads | download | 下载) echo DOWNLOADS ;;
+    documents | docs | 文档 | 我的文档) echo DOCUMENTS ;;
+    pictures | pics | 图片 | 照片) echo PICTURES ;;
+    videos | movies | 视频) echo VIDEOS ;;
+    music | 音乐) echo MUSIC ;;
+    userprofile | 用户目录) echo PROFILE ;;
+    *) return 1 ;;
+  esac
+}
+
+cache_file="${XDG_CACHE_HOME:-$HOME/.cache}/open-folder/folders-$platform"
+
+powershell_exe() {
+  local c
+  for c in powershell.exe /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe pwsh.exe pwsh; do
+    if command -v "$c" >/dev/null 2>&1 || [[ -x $c ]]; then
+      printf '%s\n' "$c"
+      return 0
+    fi
+  done
+  return 1
+}
+
+query_windows_folders() { # prints KEY=<Windows path> lines
+  local ps script
+  if ps=$(powershell_exe); then
+    # Shell folders can be redirected (OneDrive backup), so ask Windows rather than assume.
+    script='$ProgressPreference = "SilentlyContinue"
+$m = @{ DESKTOP = "Desktop"; DOCUMENTS = "MyDocuments"; PICTURES = "MyPictures"; VIDEOS = "MyVideos"; MUSIC = "MyMusic"; PROFILE = "UserProfile" }
+foreach ($k in $m.Keys) { Write-Output ($k + "=" + [Environment]::GetFolderPath($m[$k])) }
+$g = "{374DE290-123F-4565-9164-39C4925E467B}"
+$d = (Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" -Name $g -ErrorAction SilentlyContinue).$g
+if ($d) { Write-Output ("DOWNLOADS=" + $d) }'
+    # -Command - swallows multi-line blocks without a trailing blank line; an encoded command does not.
+    "$ps" -NoProfile -NonInteractive -EncodedCommand \
+      "$(printf '%s' "$script" | iconv -f UTF-8 -t UTF-16LE | base64 -w0)" 2>/dev/null |
+      tr -d '\r' | grep -E '^[A-Z]+=.' && return 0
+  fi
+  local profile
+  profile=$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r') || true
+  [[ -n $profile && $profile != *%* ]] || return 1
+  echo "open-folder: PowerShell unavailable; assuming default folders under $profile" >&2
+  printf '%s\n' "PROFILE=$profile" "DESKTOP=$profile\\Desktop" "DOCUMENTS=$profile\\Documents" \
+    "PICTURES=$profile\\Pictures" "VIDEOS=$profile\\Videos" "MUSIC=$profile\\Music" \
+    "DOWNLOADS=$profile\\Downloads"
+}
+
+query_local_folders() { # prints KEY=<local path> lines
+  case $platform in
+    wsl | windows)
+      local line key path
+      query_windows_folders | while IFS= read -r line; do
+        key=${line%%=*}
+        path=$(to_local "${line#*=}") || continue
+        printf '%s=%s\n' "$key" "$path"
+      done
+      ;;
+    macos)
+      printf '%s\n' "DESKTOP=$HOME/Desktop" "DOWNLOADS=$HOME/Downloads" "DOCUMENTS=$HOME/Documents" \
+        "PICTURES=$HOME/Pictures" "VIDEOS=$HOME/Movies" "MUSIC=$HOME/Music" "PROFILE=$HOME"
+      ;;
+    linux)
+      local pair key xdg dir fallback
+      for pair in DESKTOP:DESKTOP:Desktop DOWNLOADS:DOWNLOAD:Downloads DOCUMENTS:DOCUMENTS:Documents \
+        PICTURES:PICTURES:Pictures VIDEOS:VIDEOS:Videos MUSIC:MUSIC:Music; do
+        IFS=: read -r key xdg fallback <<<"$pair"
+        dir=$(xdg-user-dir "$xdg" 2>/dev/null) || dir=
+        # xdg-user-dir falls back to $HOME for unset keys, which would make 桌面 open ~.
+        if [[ -z $dir || $dir == "$HOME" ]]; then
+          dir="$HOME/$fallback"
+        fi
+        printf '%s=%s\n' "$key" "$dir"
+      done
+      echo "PROFILE=$HOME"
+      ;;
+  esac
+}
+
+known_folder() { # KEY -> local path
+  if (( refresh )) || [[ ! -s $cache_file ]] || ! grep -q "^$1=" "$cache_file"; then
+    mkdir -p "$(dirname -- "$cache_file")"
+    query_local_folders >"$cache_file.tmp" || true
+    if [[ -s $cache_file.tmp ]]; then
+      mv -f "$cache_file.tmp" "$cache_file"
+    else
+      rm -f "$cache_file.tmp"
+    fi
+    refresh=0
+  fi
+  local line
+  line=$(grep -m1 "^$1=" "$cache_file" 2>/dev/null) || return 1
+  printf '%s\n' "${line#*=}"
+}
+
+resolve_alias() { # input -> local path, or fail when it is not an alias
+  local head rest key base
+  head=${1%%[/\\]*}
+  key=$(folder_key "$head") || return 1
+  # A real file or directory with that name here wins over the alias.
+  [[ -e $1 || -e $head ]] && return 1
+  rest=${1#"$head"}
+  rest=${rest#[/\\]}
+  rest=${rest//\\//}
+  base=$(known_folder "$key") || die "cannot locate the $head folder on this machine"
+  if [[ -n $rest ]]; then printf '%s/%s\n' "$base" "$rest"; else printf '%s\n' "$base"; fi
+}
+
+# ---- normalise the input --------------------------------------------------------------------
+
+# Trim whitespace and one pair of surrounding quotes (Explorer's "Copy as path" adds them).
+input="${input#"${input%%[![:space:]]*}"}"
+input="${input%"${input##*[![:space:]]}"}"
+if [[ ${#input} -ge 2 && ( ( $input == \"*\" ) || ( $input == \'*\' ) ) ]]; then
+  input=${input:1:${#input}-2}
+fi
+
+# file:///C:/x%20y  or  file:///home/x  or  file://wsl.localhost/<distro>/x
+if [[ $input == file://* ]]; then
+  input=${input#file://}
+  input=$(printf '%b' "${input//%/\\x}")
+  if [[ $input =~ ^/[A-Za-z]:/ ]]; then
+    input=${input:1}
+  elif [[ $input != /* ]]; then
+    input="//$input"
+  fi
+fi
+
+if [[ $input == "~" || $input == "~/"* ]]; then
+  input="${HOME}${input:1}"
+fi
+
+# A bare drive letter ("C:") means that drive's root; wslpath would read it as a relative path.
+if [[ $input =~ ^[A-Za-z]:$ ]]; then
+  input="$input\\"
+fi
+
+# ---- resolve to a local path ----------------------------------------------------------------
+
+if alias_path=$(resolve_alias "$input"); then
+  local_path=$alias_path
+elif is_windows_path "$input"; then
+  case $platform in
+    wsl | windows) ;;
+    *) die "$input is a Windows path, but this is $platform" ;;
+  esac
+  if ! local_path=$(to_local "$input"); then
+    # Another distro's \\wsl$ share or a network share: Explorer can still open it.
+    run explorer.exe "${input//\//\\}" || true
+    exit 0
+  fi
+  # A drive WSL has not mounted (e.g. a removed USB stick): let Explorer resolve or report it.
+  if [[ $platform == wsl && $input =~ ^([A-Za-z]): && ! -d /mnt/${BASH_REMATCH[1],,} ]]; then
+    run explorer.exe "${input//\//\\}" || true
+    exit 0
+  fi
+else
+  local_path=$(realpath -m -- "$input" 2>/dev/null || printf '%s\n' "$input")
+fi
+
+target=$local_path
+while [[ ! -e $target && $target != / && $target != . ]]; do
+  target=$(dirname -- "$target")
+done
+if [[ $target != "$local_path" ]]; then
+  echo "open-folder: $local_path does not exist; opening $target instead" >&2
+fi
+
+# ---- open it ----------------------------------------------------------------------------------
+
+linux_select() {
+  local path=$1 uri fm
+  if command -v dbus-send >/dev/null 2>&1; then
+    if command -v python3 >/dev/null 2>&1; then
+      uri=$(python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$path")
+    else
+      uri="file://${path// /%20}"
+    fi
+    if (( print_only )); then
+      run dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call \
+        /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems "array:string:$uri" string:""
+      return 0
+    fi
+    if dbus-send --session --print-reply --dest=org.freedesktop.FileManager1 --type=method_call \
+      /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems \
+      "array:string:$uri" string:"" >/dev/null 2>&1; then
+      return 0
+    fi
+  fi
+  for fm in nautilus dolphin nemo caja; do
+    if command -v "$fm" >/dev/null 2>&1; then
+      case $fm in
+        nautilus | dolphin) run "$fm" --select "$path" ;;
+        *) run "$fm" "$path" ;;
+      esac
+      return 0
+    fi
+  done
+  run xdg-open "$(dirname -- "$path")"
+}
+
+case $platform in
+  wsl | windows)
+    win=$(to_windows "$target")
+    if [[ -d $target ]]; then
+      # Explorer exits with 1 even when it opened the window, so the status is ignored.
+      run explorer.exe "$win" || true
+    else
+      # Keep "/select," and the path as separate arguments. As one argument, a path with spaces gets
+      # quoted as "/select,C:\a b\x", which Explorer cannot parse: it opens its default folder instead.
+      run explorer.exe "/select," "$win" || true
+    fi
+    ;;
+  macos)
+    if [[ -d $target ]]; then run open "$target"; else run open -R "$target"; fi
+    ;;
+  linux)
+    if [[ -d $target ]]; then run xdg-open "$target"; else linux_select "$target"; fi
+    ;;
+  *) die "unsupported platform: $platform" ;;
+esac

@@ -1,0 +1,9 @@
+{
+  "name": "local-tools",
+  "description": "Small tools for the local desktop. open-folder opens any path, or a well-known folder such as 桌面/Desktop, in the system file manager on WSL, Windows, macOS and Linux.",
+  "version": "0.2.0",
+  "author": {
+    "name": "Sean Sun"
+  },
+  "repository": "https://github.com/lyfuci/claude-pack"
+}
