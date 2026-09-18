@@ -16,13 +16,13 @@ lyfuci/claude-pack and install its plugins".
 
 ```bash
 claude plugin marketplace add lyfuci/claude-pack
-claude plugin install local-tools@claude-pack
+claude plugin install sean-tools@claude-pack
 ```
 
 Start a new session (or run `/reload-plugins`), then check:
 
-- `claude plugin list` shows `local-tools@claude-pack` as enabled
-- `/local-tools:open-folder` is available
+- `claude plugin list` shows `sean-tools@claude-pack` as enabled
+- `/sean-tools:open-folder` is available
 - `echo "$PATH" | tr ':' '\n' | grep claude/plugins` shows the plugin's `bin/` directory
 
 To get later versions: `claude plugin marketplace update claude-pack && claude plugin update`.
@@ -31,10 +31,10 @@ To get later versions: `claude plugin marketplace update claude-pack && claude p
 
 | Plugin | What it gives you |
 | --- | --- |
-| `local-tools` | `open-folder`: open any path, or a well-known folder such as `桌面/report.xlsx`, in the system file manager, selecting files. WSL, Windows (Git Bash), macOS, Linux. Skill: `/local-tools:open-folder`. |
+| `sean-tools` | `open-folder`: open any path, or a well-known folder such as `桌面/report.xlsx`, in the system file manager, selecting files; suggests similarly named entries when a path is missing. WSL, Windows (Git Bash), macOS, Linux. Skill: `/sean-tools:open-folder`. |
 
-`wsl-tools` was the old name of `local-tools`; the marketplace's `renames` entry moves existing
-installs over.
+`wsl-tools` and `sean-tools` were earlier names of `sean-tools`; the marketplace's `renames` entry
+moves existing installs over.
 
 ## Layout
 

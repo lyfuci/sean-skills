@@ -14,6 +14,7 @@
 #   directory          opened
 #   file               its folder is opened with the file selected
 #   missing path       the nearest existing parent is opened, with a note on stderr
+#                      and up to three similarly named entries from it
 #   unresolvable UNC   handed to Explorer as-is (another distro, a network share)
 #
 # Usage: open-folder [--print] [--refresh] [path]
@@ -203,6 +204,27 @@ resolve_alias() { # input -> local path, or fail when it is not an alias
   if [[ -n $rest ]]; then printf '%s/%s\n' "$base" "$rest"; else printf '%s\n' "$base"; fi
 }
 
+suggest_similar() { # dir name: print close matches for a mistyped name to stderr
+  local dir=$1 name=$2 matches=
+  [[ -n $name && -d $dir ]] || return 0
+  if command -v python3 >/dev/null 2>&1; then
+    matches=$(python3 - "$dir" "$name" <<'PY' 2>/dev/null
+import difflib, os, sys
+d, n = sys.argv[1], sys.argv[2]
+names = {e.lower(): e for e in os.listdir(d)}
+for m in difflib.get_close_matches(n.lower(), list(names), n=3, cutoff=0.6):
+    print(names[m])
+PY
+) || matches=
+  else
+    # No python3 (some Git Bash installs): names sharing the first half of the mistyped one.
+    matches=$(ls -1 -- "$dir" 2>/dev/null | grep -iF -- "${name:0:$(( (${#name} + 1) / 2 ))}" | head -3) || matches=
+  fi
+  [[ -n $matches ]] || return 0
+  echo "open-folder: similar names in $dir:" >&2
+  while IFS= read -r m; do echo "  $m" >&2; done <<<"$matches"
+}
+
 # ---- normalise the input --------------------------------------------------------------------
 
 # Trim whitespace and one pair of surrounding quotes (Explorer's "Copy as path" adds them).
@@ -261,6 +283,8 @@ while [[ ! -e $target && $target != / && $target != . ]]; do
 done
 if [[ $target != "$local_path" ]]; then
   echo "open-folder: $local_path does not exist; opening $target instead" >&2
+  missing=${local_path#"${target%/}"/}
+  suggest_similar "$target" "${missing%%/*}"
 fi
 
 # ---- open it ----------------------------------------------------------------------------------
