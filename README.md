@@ -1,4 +1,4 @@
-# claude-pack
+# sean-claude-pack
 
 Personal Claude Code plugin marketplace: my own small tools and skills, installable on any machine.
 
@@ -12,10 +12,10 @@ gh auth setup-git      # lets background plugin updates reuse the credentials
 ```
 
 Then either run these yourself, or tell Claude Code: "add my private plugin marketplace
-lyfuci/claude-pack and install its plugins".
+lyfuci/sean-claude-pack and install its plugins".
 
 ```bash
-claude plugin marketplace add lyfuci/claude-pack
+claude plugin marketplace add lyfuci/sean-claude-pack
 claude plugin install sean-tools@claude-pack
 ```
 

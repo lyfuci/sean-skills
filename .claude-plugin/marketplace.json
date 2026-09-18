@@ -5,13 +5,13 @@
     "url": "https://github.com/lyfuci"
   },
   "description": "Personal Claude Code plugins: small self-made tools and skills.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "plugins": [
     {
       "name": "sean-tools",
       "source": "./plugins/sean-tools",
       "description": "Small tools for the local desktop, starting with open-folder (WSL, Windows, macOS, Linux).",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "displayName": "Sean's tools",
       "keywords": [
         "file-manager",
