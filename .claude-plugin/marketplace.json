@@ -1,0 +1,20 @@
+{
+  "name": "claude-pack",
+  "owner": {
+    "name": "Sean Sun",
+    "url": "https://github.com/lyfuci"
+  },
+  "description": "Personal Claude Code plugins: small self-made tools and skills.",
+  "version": "0.1.0",
+  "plugins": [
+    {
+      "name": "wsl-tools",
+      "source": "./plugins/wsl-tools",
+      "description": "Small tools for driving Windows from WSL, starting with open-folder.",
+      "version": "0.1.0",
+      "displayName": "WSL tools",
+      "keywords": ["wsl", "windows", "explorer", "filesystem"],
+      "category": "productivity"
+    }
+  ]
+}

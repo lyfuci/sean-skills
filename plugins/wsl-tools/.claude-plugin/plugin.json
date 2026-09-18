@@ -1,0 +1,9 @@
+{
+  "name": "wsl-tools",
+  "description": "Small tools for driving Windows from WSL. open-folder opens any path in Explorer, whether it is written in WSL or Windows notation.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Sean Sun"
+  },
+  "repository": "https://github.com/lyfuci/claude-pack"
+}
