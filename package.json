@@ -1,0 +1,14 @@
+{
+  "name": "sean-tools",
+  "version": "0.3.2",
+  "private": true,
+  "description": "Portable desktop tools and skills, shared with the sean-tools Claude Code plugin.",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./plugins/sean-tools/skills"
+    ]
+  }
+}

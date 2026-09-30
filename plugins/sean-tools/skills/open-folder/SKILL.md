@@ -1,4 +1,5 @@
 ---
+name: open-folder
 description: 在系统文件管理器里打开一个路径（WSL/Windows 用资源管理器，macOS 用 Finder，Linux 用桌面的文件管理器）。用户说"打开这个目录 / 打开文件夹 / 在资源管理器里打开 / 打开 xxx 所在位置 / open folder"，或给出一个路径要求打开时使用。支持常用位置别名：桌面/desktop、下载/downloads、文档/documents、图片/pictures、视频/videos、音乐/music、用户目录/userprofile，例如「打开桌面/报表.xlsx」。在 WSL 里这些别名指 Windows 用户自己的文件夹。给的是文件时，会打开它所在的目录并选中它。
 ---
 
@@ -8,15 +9,18 @@ description: 在系统文件管理器里打开一个路径（WSL/Windows 用资�
 
 ## 怎么调用
 
+脚本位于**本 `SKILL.md` 所在目录**的 `../../bin/open-folder`。根据客户端提供的 Skill 文件位置，把下面的占位符替换为该目录的绝对路径：
+
 ```bash
-open-folder "<路径>"
+bash "<Skill目录>/../../bin/open-folder" "<路径>"
 ```
 
-- 命令由本插件的 `bin/` 提供，插件启用时会自动出现在 Bash 工具的 PATH 上。
+- **不要先切换工作目录**：相对路径和无参数调用应继续使用用户当前的工作目录。不要依赖某台机器的安装路径或 PATH。
+- Claude Code 插件仍提供 `open-folder "<路径>"` 这个 PATH 调用方式；Pi package 不会自动把 `bin/` 加入 PATH，优先使用上面的显式脚本路径。
 - **路径原样传，外面加双引号。** 不要自己先转换 Windows/WSL 写法，也不要自己把「桌面」展开成具体路径 —— 脚本会识别，并且知道桌面有没有被 OneDrive 重定向。
-- 用户在 `/sean-tools:open-folder` 后面写的内容就是路径；什么都没写就打开当前工作目录（不带参数调用）。
+- Claude Code 的入口为 `/sean-tools:open-folder`，Pi 的入口为 `/skill:open-folder`；命令后面的内容就是路径。什么都没写就打开当前工作目录（不带参数调用）。
 - 用户说「打开刚才那个文件 / 这个项目」时，用对话里最近提到的那个路径。
-- 拿不准会打开什么时，先跑 `open-folder --print "<路径>"`：它只打印要执行的命令（第一行是程序名），不弹窗口。
+- 拿不准会打开什么时，先跑 `bash "<Skill目录>/../../bin/open-folder" --print "<路径>"`：它只打印要执行的命令（第一行是程序名），不弹窗口。
 
 ## 能认的写法
 
