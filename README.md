@@ -1,43 +1,31 @@
-# sean-claude-pack
+# sean-skills
 
-Personal Claude Code plugin marketplace and Pi package: my own small tools and skills, installable on any machine.
+Portable AI agent skills and small desktop tools, installable across Claude Code, Pi, Antigravity, Codex, and plain shells.
 
-## Install on a new machine
-
-The repository is private, so the machine first needs git credentials for it:
+## Install in Claude Code
 
 ```bash
-gh auth login
-gh auth setup-git      # lets background plugin updates reuse the credentials
-```
-
-Then either run these yourself, or tell Claude Code: "add my private plugin marketplace
-lyfuci/sean-claude-pack and install its plugins".
-
-```bash
-claude plugin marketplace add lyfuci/sean-claude-pack
-claude plugin install sean-tools@claude-pack
+claude plugin marketplace add lyfuci/sean-skills
+claude plugin install sean-tools@sean-skills
 ```
 
 Start a new session (or run `/reload-plugins`), then check:
 
-- `claude plugin list` shows `sean-tools@claude-pack` as enabled
+- `claude plugin list` shows `sean-tools@sean-skills` as enabled
 - `/sean-tools:open-folder` is available
 - `echo "$PATH" | tr ':' '\n' | grep claude/plugins` shows the plugin's `bin/` directory
 
-To get later versions: `claude plugin marketplace update claude-pack && claude plugin update`.
+To get later versions: `claude plugin marketplace update sean-skills && claude plugin update`.
 
 ## Install in Pi
 
-With the same git credentials configured above:
-
 ```bash
-pi install git:github.com/lyfuci/sean-claude-pack
+pi install git:github.com/lyfuci/sean-skills
 ```
 
 Run `/reload` in an existing Pi session, then invoke `/skill:open-folder <path>`.
-To use a local checkout instead, run `pi install ./sean-claude-pack` from its parent directory.
-Update a git install with `pi update git:github.com/lyfuci/sean-claude-pack`.
+To use a local checkout instead, run `pi install ./sean-skills` from its parent directory.
+Update a git install with `pi update git:github.com/lyfuci/sean-skills`.
 
 Pi discovers the same skills through the root `package.json`; the Claude Code
 marketplace and `/sean-tools:open-folder` entry point remain unchanged. Pi does not
@@ -45,22 +33,35 @@ add the bundled `bin/` directory to PATH. The skill resolves its script relative
 to `SKILL.md`, without changing the user's working directory.
 
 This is a skills-only Pi package: no extension code, install hooks, or npm runtime
-dependencies. It does not install or configure skills in Codex or other clients.
-The scripts require Bash (on native Windows, use Git Bash/MSYS/Cygwin).
+dependencies. The scripts require Bash 4+ (on native Windows, use Git Bash/MSYS/Cygwin;
+on macOS, use Homebrew Bash 4+).
 
-## Plugins
+## Install in other agent clients (Antigravity / Codex / etc.)
+
+Clone the repository and point your client's skills directory to `plugins/sean-tools/skills`,
+or use the Agent Skills CLI if your client supports it:
+
+```bash
+npx skills add lyfuci/sean-skills
+```
+
+Because `SKILL.md` resolves `../../bin/open-folder` relative to itself, keep the `plugins/sean-tools/`
+directory structure intact (or place `open-folder` on your `PATH`).
+
+## Plugins & Skills
 
 | Plugin | What it gives you |
 | --- | --- |
-| `sean-tools` | `open-folder`: open any path, or a well-known folder such as `桌面/report.xlsx`, in the system file manager, selecting files; suggests similarly named entries when a path is missing. WSL, Windows (Git Bash), macOS, Linux. Skill: `/sean-tools:open-folder`. |
+| `sean-tools` | `open-folder`: open any path, or a well-known folder such as `桌面/report.xlsx`, in the system file manager, selecting files; suggests similarly named entries when a path is missing. WSL, Windows (Git Bash), macOS, Linux. Skill: `/sean-tools:open-folder` (Claude Code) / `/skill:open-folder` (Pi). |
 
-`wsl-tools` and `sean-tools` were earlier names of `sean-tools`; the marketplace's `renames` entry
+`wsl-tools` and `local-tools` were earlier names of `sean-tools`; the marketplace's `renames` entry
 moves existing installs over.
 
 ## Layout
 
 ```
-package.json                    Pi package manifest; exposes the shared skills
+LICENSE                           MIT License
+package.json                      Pi package manifest; exposes the shared skills
 .claude-plugin/marketplace.json   Claude Code marketplace
 plugins/<plugin>/
   .claude-plugin/plugin.json      the plugin's manifest
@@ -71,19 +72,19 @@ plugins/<plugin>/
 ## Add a tool
 
 1. Drop the executable in `plugins/<plugin>/bin/` and `chmod +x` it. Keep it `bash`, no build step.
-2. If Claude should know when to run it, add `skills/<name>/SKILL.md` whose `description` says when
+2. If agents should know when to run it, add `skills/<name>/SKILL.md` whose `description` says when
    to use it.
-3. **Bump `version` in both `plugins/<plugin>/.claude-plugin/plugin.json` and the plugin's entry in
-   `.claude-plugin/marketplace.json`.** Without a bump, machines that already installed it keep the
-   cached copy and never see the change. Keep the root Pi package's `version` in sync.
+3. **Bump `version` in `plugins/<plugin>/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`
+   (both root and plugin entry), and root `package.json`.** Without a bump, machines that already
+   installed it keep the cached copy and never see the change.
 4. Check it: `claude plugin validate ./plugins/<plugin>` and `claude plugin validate .`, then try it
    with `claude --plugin-dir ./plugins/<plugin>` and `/reload-plugins` after further edits.
-5. Push. On the other machines: `claude plugin marketplace update claude-pack` and
-   `claude plugin update`.
+5. Push. On other machines: `claude plugin marketplace update sean-skills && claude plugin update`,
+   or `pi update git:github.com/lyfuci/sean-skills`.
 
 ## Compatibility checks
 
-Validate the existing Claude Code resources:
+Validate the Claude Code resources and script syntax:
 
 ```bash
 claude plugin validate ./plugins/sean-tools --strict
@@ -109,8 +110,12 @@ session or a native macOS/Windows test.
 - **Portable by default.** Tools detect the platform at runtime (WSL, Windows, macOS, Linux) and
   degrade gracefully. A tool that can only ever work on one platform goes in a separately named
   plugin, so other machines can skip it.
-- **No machine-specific content.** No absolute paths from my home directory, no hostnames, no
+- **No machine-specific content.** No absolute paths from any home directory, no hostnames, no
   tokens. `open-folder` asks the OS where Desktop/Downloads live instead of assuming.
-- **Tools must work outside Claude Code too**, so they stay useful from a plain shell.
+- **Tools must work outside AI clients too**, so they stay useful from a plain shell.
 - **Dry-run support.** Tools that open windows or change things take `--print` to show what they
   would do; `open-folder` also honours `OPEN_FOLDER_PLATFORM` to test other platforms' behaviour.
+
+## License
+
+[MIT](LICENSE)

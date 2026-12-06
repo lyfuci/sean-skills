@@ -1,17 +1,17 @@
 {
-  "name": "claude-pack",
+  "name": "sean-skills",
   "owner": {
     "name": "Sean Sun",
     "url": "https://github.com/lyfuci"
   },
-  "description": "Personal Claude Code plugins: small self-made tools and skills.",
-  "version": "0.3.2",
+  "description": "Portable AI agent skills and small desktop tools (Claude Code, Pi, Antigravity, Codex, etc.).",
+  "version": "0.3.3",
   "plugins": [
     {
       "name": "sean-tools",
       "source": "./plugins/sean-tools",
       "description": "Small tools for the local desktop, starting with open-folder (WSL, Windows, macOS, Linux).",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "displayName": "Sean's tools",
       "keywords": [
         "file-manager",

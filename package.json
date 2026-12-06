@@ -1,8 +1,10 @@
 {
   "name": "sean-tools",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
-  "description": "Portable desktop tools and skills, shared with the sean-tools Claude Code plugin.",
+  "license": "MIT",
+  "repository": "https://github.com/lyfuci/sean-skills",
+  "description": "Portable desktop tools and skills, shared across Claude Code, Pi, and other AI agent clients.",
   "keywords": [
     "pi-package"
   ],
