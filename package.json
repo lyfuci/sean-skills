@@ -1,16 +1,17 @@
 {
   "name": "sean-tools",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "repository": "https://github.com/lyfuci/sean-skills",
-  "description": "Portable desktop tools and skills, shared across Claude Code, Pi, and other AI agent clients.",
+  "description": "Portable AI engineering methodology skills and desktop tools, shared across Claude Code, Pi, Antigravity, and Codex.",
   "keywords": [
     "pi-package"
   ],
   "pi": {
     "skills": [
-      "./plugins/sean-tools/skills"
+      "./plugins/sean-tools/skills",
+      "./plugins/sean-craft/skills"
     ]
   }
 }
