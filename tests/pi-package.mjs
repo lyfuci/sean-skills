@@ -32,15 +32,23 @@ try {
     cpSync(join(repo, entry), join(packageDir, entry), { recursive: true });
   }
   const pkg = json(join(packageDir, "package.json"));
-  const plugin = json(
+  const toolsPlugin = json(
     join(packageDir, "plugins/sean-tools/.claude-plugin/plugin.json"),
   );
+  const craftPlugin = json(
+    join(packageDir, "plugins/sean-craft/.claude-plugin/plugin.json"),
+  );
   const marketplace = json(join(packageDir, ".claude-plugin/marketplace.json"));
-  assert.equal(pkg.version, plugin.version);
+  const mpByName = Object.fromEntries(
+    marketplace.plugins.map((entry) => [entry.name, entry]),
+  );
   assert.equal(pkg.version, marketplace.version);
-  assert.equal(pkg.version, marketplace.plugins[0].version);
+  assert.equal(toolsPlugin.version, mpByName["sean-tools"].version);
+  assert.equal(craftPlugin.version, mpByName["sean-craft"].version);
   assert.equal(pkg.private, true);
-  assert.deepEqual(pkg.pi, { skills: ["./plugins/sean-tools/skills"] });
+  assert.deepEqual(pkg.pi, {
+    skills: ["./plugins/sean-tools/skills", "./plugins/sean-craft/skills"],
+  });
   assert.equal(pkg.scripts, undefined);
   assert.equal(pkg.dependencies, undefined);
 
@@ -73,11 +81,20 @@ try {
   const { skills, diagnostics } = loader.getSkills();
   assert.equal(diagnostics.length, 0, JSON.stringify(diagnostics));
   assert.deepEqual(
-    skills.map((skill) => skill.name),
-    ["open-folder"],
+    skills.map((skill) => skill.name).sort(),
+    [
+      "adversarial-audit",
+      "distill-and-clean",
+      "engineering-rigor",
+      "open-folder",
+      "sharpen-goal",
+    ],
   );
-  const skill = skills[0];
-  assert.equal(skill.disableModelInvocation, false);
+  for (const discovered of skills) {
+    assert.equal(discovered.disableModelInvocation, false, discovered.name);
+  }
+  const skill = skills.find((s) => s.name === "open-folder");
+  assert.ok(skill);
   const script = resolve(skill.baseDir, "../../bin/open-folder");
   const skillText = readFileSync(skill.filePath, "utf8");
   assert.ok(skillText.includes("/sean-tools:open-folder"));

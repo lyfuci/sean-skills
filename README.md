@@ -7,13 +7,14 @@ Portable AI agent skills and small desktop tools, installable across Claude Code
 ```bash
 claude plugin marketplace add lyfuci/sean-skills
 claude plugin install sean-tools@sean-skills
+claude plugin install sean-craft@sean-skills
 ```
 
 Start a new session (or run `/reload-plugins`), then check:
 
-- `claude plugin list` shows `sean-tools@sean-skills` as enabled
-- `/sean-tools:open-folder` is available
-- `echo "$PATH" | tr ':' '\n' | grep claude/plugins` shows the plugin's `bin/` directory
+- `claude plugin list` shows `sean-tools@sean-skills` and `sean-craft@sean-skills` as enabled
+- `/sean-tools:open-folder` and `/sean-craft:engineering-rigor` (plus `sharpen-goal`, `adversarial-audit`, `distill-and-clean`) are available
+- `echo "$PATH" | tr ':' '\n' | grep claude/plugins` shows `sean-tools`'s `bin/` directory
 
 To get later versions: `claude plugin marketplace update sean-skills && claude plugin update`.
 
@@ -38,14 +39,14 @@ on macOS, use Homebrew Bash 4+).
 
 ## Install in other agent clients (Antigravity / Codex / etc.)
 
-Clone the repository and point your client's skills directory to `plugins/sean-tools/skills`,
+Clone the repository and point your client's skills directory to `plugins/sean-tools/skills` and/or `plugins/sean-craft/skills`,
 or use the Agent Skills CLI if your client supports it:
 
 ```bash
 npx skills add lyfuci/sean-skills
 ```
 
-Because `SKILL.md` resolves `../../bin/open-folder` relative to itself, keep the `plugins/sean-tools/`
+Because `open-folder`'s `SKILL.md` resolves `../../bin/open-folder` relative to itself, keep the `plugins/sean-tools/`
 directory structure intact (or place `open-folder` on your `PATH`).
 
 ## Plugins & Skills
@@ -53,6 +54,7 @@ directory structure intact (or place `open-folder` on your `PATH`).
 | Plugin | What it gives you |
 | --- | --- |
 | `sean-tools` | `open-folder`: open any path, or a well-known folder such as `桌面/report.xlsx`, in the system file manager, selecting files; suggests similarly named entries when a path is missing. WSL, Windows (Git Bash), macOS, Linux. Skill: `/sean-tools:open-folder` (Claude Code) / `/skill:open-folder` (Pi). |
+| `sean-craft` | Four harness-agnostic AI engineering methodology skills distilled from `@poteto`'s [`pstack`](https://github.com/backnotprop/pstack) (MIT). Designed for automatic or plain-language activation so you don't need to memorize commands:<br>• `engineering-rigor` *(auto-applied on non-trivial work)*: domain entities, invariants & caller contracts first; acceptance tests/evals, falsifiable DoD & baselines before coding; root-cause fixes & premise checks after 2 failed attempts; verifiable small loops; real-artifact evidence with sample/spread/limiter reporting; TSV decision logs.<br>• `sharpen-goal`: restate goals, reframe fuzzy concepts with domain vocabulary, and sharpen prompts into falsifiable specs before coding.<br>• `adversarial-audit`: history-aware blast-radius check and evidence-only adversarial review (unproven findings dropped).<br>• `distill-and-clean`: encode recurring lessons into types/lints/scripts/tests instead of bloated prose, and strip AI tells from writing. |
 
 `wsl-tools` and `local-tools` were earlier names of `sean-tools`; the marketplace's `renames` entry
 moves existing installs over.
@@ -88,8 +90,10 @@ Validate the Claude Code resources and script syntax:
 
 ```bash
 claude plugin validate ./plugins/sean-tools --strict
+claude plugin validate ./plugins/sean-craft --strict
 claude plugin validate . --strict
 claude plugin validate ./plugins/sean-tools/skills --strict
+claude plugin validate ./plugins/sean-craft/skills --strict
 bash -n plugins/sean-tools/bin/open-folder
 ```
 
@@ -116,6 +120,7 @@ session or a native macOS/Windows test.
 - **Dry-run support.** Tools that open windows or change things take `--print` to show what they
   would do; `open-folder` also honours `OPEN_FOLDER_PLATFORM` to test other platforms' behaviour.
 
-## License
+## Attribution & License
 
-[MIT](LICENSE)
+- [MIT](LICENSE)
+- `plugins/sean-craft` adapts and distills AI engineering methodology concepts from Lauren Tan (`@poteto`)'s `pstack` (upstream `cursor/plugins/pstack`, standalone mirror [backnotprop/pstack](https://github.com/backnotprop/pstack), MIT License). See [`plugins/sean-craft/ATTRIBUTION.md`](plugins/sean-craft/ATTRIBUTION.md).
