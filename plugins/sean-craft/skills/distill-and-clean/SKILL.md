@@ -1,6 +1,6 @@
 ---
 name: distill-and-clean
-description: 复盘会话把反复踩的坑固化进硬约束（类型/Lint/检查脚本/测试优先于堆砌 Prompt），精简冗余的 agent 文档，或清除写作/报告/PR 中的 AI 腔。用户说"复盘固化一下 / 沉淀成规则 / 清理冗余规则 / 文档太臃肿了 / 去去 AI 腔 / 说人话 / reflect / correct / no-prose / unslop / bro"时使用。Distill recurring mistakes into structural enforcement (types, lints, scripts, tests before prose), prune agent-doc bloat, and strip AI tells from writing.
+description: 复盘会话把反复踩的坑固化进硬约束（类型/Lint/检查脚本/测试优先于堆砌 Prompt），精简冗余的 agent 文档，或改写清除写作/报告/PR 中的 AI 腔。用户说"复盘固化一下 / 沉淀成规则 / 清理冗余规则 / 文档太臃肿了 / 去去 AI 腔 / 改写一下 / reflect / correct / no-prose / unslop / bro"时使用。若是面向人讲清复杂原理或汇报长任务进展与决策，优先配合 human-sync。Distill recurring mistakes into structural enforcement (types, lints, scripts, tests before prose), prune agent-doc bloat, and strip AI tells from writing.
 ---
 
 # distill-and-clean

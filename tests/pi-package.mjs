@@ -25,18 +25,40 @@ const cwd = join(root, "workspace");
 const packageDir = join(root, "portable package");
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 
+const EXPECTED_SKILLS = [
+  "adversarial-audit",
+  "agent-harness",
+  "craft",
+  "distill-and-clean",
+  "engineering-rigor",
+  "human-sync",
+  "open-folder",
+  "sharpen-goal",
+];
+
 try {
   mkdirSync(cwd);
   mkdirSync(packageDir);
-  for (const entry of ["package.json", "plugins", ".claude-plugin"]) {
+  for (const entry of [
+    "package.json",
+    "pi-extension",
+    "plugins",
+    ".claude-plugin",
+  ]) {
     cpSync(join(repo, entry), join(packageDir, entry), { recursive: true });
   }
   const pkg = json(join(packageDir, "package.json"));
   const toolsPlugin = json(
     join(packageDir, "plugins/sean-tools/.claude-plugin/plugin.json"),
   );
+  const toolsAgy = json(
+    join(packageDir, "plugins/sean-tools/.antigravity-plugin/plugin.json"),
+  );
   const craftPlugin = json(
     join(packageDir, "plugins/sean-craft/.claude-plugin/plugin.json"),
+  );
+  const craftAgy = json(
+    join(packageDir, "plugins/sean-craft/.antigravity-plugin/plugin.json"),
   );
   const marketplace = json(join(packageDir, ".claude-plugin/marketplace.json"));
   const mpByName = Object.fromEntries(
@@ -45,13 +67,55 @@ try {
   assert.equal(pkg.name, "sean-skills");
   assert.equal(pkg.version, marketplace.version);
   assert.equal(toolsPlugin.version, mpByName["sean-tools"].version);
+  assert.equal(toolsAgy.version, toolsPlugin.version);
   assert.equal(craftPlugin.version, mpByName["sean-craft"].version);
+  assert.equal(craftAgy.version, craftPlugin.version);
   assert.equal(pkg.private, true);
   assert.deepEqual(pkg.pi, {
+    extensions: ["./pi-extension/sean-craft-router.mjs"],
     skills: ["./plugins/sean-tools/skills", "./plugins/sean-craft/skills"],
   });
   assert.equal(pkg.scripts, undefined);
   assert.equal(pkg.dependencies, undefined);
+
+  // Verify the single-source router extension and Claude Code SessionStart hook.
+  const { default: registerRouter, loadRouterText } = await import(
+    pathToFileURL(join(packageDir, "pi-extension/sean-craft-router.mjs")).href
+  );
+  const expectedRouterBody = loadRouterText(
+    join(packageDir, "plugins/sean-craft/rules/sean-craft-router.md"),
+  );
+  assert.ok(expectedRouterBody.includes("engineering-rigor"));
+  assert.ok(!expectedRouterBody.includes("trigger: always_on"));
+
+  const handlers = new Map();
+  registerRouter({ on: (name, fn) => handlers.set(name, fn) });
+  assert.ok(handlers.has("before_agent_start"));
+  const sections = {};
+  handlers.get("before_agent_start")({ systemPromptOptions: { sections } });
+  assert.equal(
+    sections.sean_craft_router,
+    `<sean-craft-router>\n${expectedRouterBody}\n</sean-craft-router>`,
+  );
+
+  const hookScript = join(
+    packageDir,
+    "plugins/sean-craft/hooks-handlers/session-start.sh",
+  );
+  for (const pureBash of ["0", "1"]) {
+    const raw = execFileSync("/bin/bash", [hookScript], {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, SEAN_CRAFT_HOOK_PURE_BASH: pureBash },
+    });
+    const parsed = JSON.parse(raw);
+    assert.equal(parsed.hookSpecificOutput.hookEventName, "SessionStart");
+    assert.equal(
+      parsed.hookSpecificOutput.additionalContext.trim(),
+      expectedRouterBody,
+      `hook pureBash=${pureBash}`,
+    );
+  }
 
   // Isolate client settings, discovered skills, and caches from the user's HOME.
   Object.assign(process.env, {
@@ -73,23 +137,25 @@ try {
   const loader = new DefaultResourceLoader({
     cwd,
     agentDir: process.env.PI_CODING_AGENT_DIR,
-    noExtensions: true,
+    noExtensions: false,
     noPromptTemplates: true,
     noThemes: true,
     noContextFiles: true,
   });
   await loader.reload();
+  const extResult = loader.getExtensions();
+  assert.deepEqual(extResult.errors, []);
+  assert.equal(extResult.extensions.length, 1);
+  assert.ok(
+    extResult.extensions[0].resolvedPath.endsWith(
+      "pi-extension/sean-craft-router.mjs",
+    ),
+  );
   const { skills, diagnostics } = loader.getSkills();
   assert.equal(diagnostics.length, 0, JSON.stringify(diagnostics));
   assert.deepEqual(
     skills.map((skill) => skill.name).sort(),
-    [
-      "adversarial-audit",
-      "distill-and-clean",
-      "engineering-rigor",
-      "open-folder",
-      "sharpen-goal",
-    ],
+    EXPECTED_SKILLS,
   );
   for (const discovered of skills) {
     assert.equal(discovered.disableModelInvocation, false, discovered.name);
@@ -167,8 +233,9 @@ try {
   runPi("remove", source);
   await loader.reload();
   assert.equal(loader.getSkills().skills.length, 0);
+  assert.equal(loader.getExtensions().extensions.length, 0);
   console.log(
-    `PASS: install, skill discovery, ${comparisons} dry-run comparisons, Claude PATH invocation, and uninstall.`,
+    `PASS: install, ${EXPECTED_SKILLS.length} skills + router extension, Claude hook (standard & pure-bash), ${comparisons} dry-run comparisons, Claude PATH invocation, and uninstall.`,
   );
 } finally {
   rmSync(root, { recursive: true, force: true });

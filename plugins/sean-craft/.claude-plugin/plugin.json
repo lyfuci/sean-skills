@@ -1,7 +1,7 @@
 {
   "name": "sean-craft",
-  "description": "Portable AI engineering methodology skills distilled from @poteto's pstack: domain-entity & contract-first design, acceptance tests/evals & baselines, root-cause rigor, evidence-backed verification, adversarial audits, and structural rule encoding.",
-  "version": "0.1.0",
+  "description": "Portable AI engineering methodology skills and always-on skill router distilled from @poteto's pstack: domain-entity & contract-first design, experiment gates & hillclimb loops, runtime forensics, agent-friendly verification harnesses, human-calibrated communication, adversarial audits, and structural rule encoding.",
+  "version": "0.2.0",
   "author": {
     "name": "Sean Sun"
   },

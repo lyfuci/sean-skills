@@ -1,6 +1,6 @@
 ---
 name: sharpen-goal
-description: 动手前对齐意图、澄清模糊想法并把粗需求磨深成可证伪目标。用户说"先帮我理清目标 / 磨一下需求 / 我不太会描述 / 帮我重构一下问题 / 用你自己的话复述一下 / 先别动手先对齐 / restate in your own words / sharpen / reframe"时使用。只交付对齐结论与重写后的高质量指令，不直接改代码或执行任务。Align goals, clarify fuzzy ideas, introduce domain vocabulary, and sharpen prompts into falsifiable specs before taking action. Trigger on "in your own words", "sharpen", "reframe", or requests to clarify/refine a goal before coding. Does NOT execute the task.
+description: 动手或开实验前对齐意图、澄清模糊想法并把粗需求磨深成可证伪目标与评测标准。用户说"先帮我理清目标 / 磨一下需求 / 规划一下实验 / 我不太会描述 / 帮我重构一下问题 / 用你自己的话复述一下 / 先别动手先对齐 / restate in your own words / sharpen / reframe"时使用。只交付对齐结论与重写后的高质量指令，不直接改代码或执行任务。Align goals, clarify fuzzy ideas, introduce domain vocabulary, and sharpen prompts into falsifiable specs and eval criteria before taking action. Trigger on "in your own words", "sharpen", "reframe", or requests to clarify/refine a goal or experiment plan before coding. Does NOT execute the task.
 ---
 
 # sharpen-goal

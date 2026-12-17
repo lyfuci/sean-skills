@@ -1,35 +1,45 @@
 ---
 name: engineering-rigor
-description: 自动应用于非平凡工程任务的 AI 方法论纪律（功能开发、根因排错、性能优化、重构迁移、长跑/多阶段任务）。开工先定领域实体、状态不变量与调用方契约，先钉死可证伪的验收试题/评测用例与基线再写实现；排错先复现追根因，同一前提连败两次强制质疑前提本身；多步改动走小步可验闭环；交付只认真实运行产物与带样本/波动/瓶颈解释的实测指标；长任务记录 TSV 决策证据链。简单问答、闲聊或单行微调勿触发。Use automatically on non-trivial engineering tasks (features, debugging, performance work, refactors, migrations, multi-step investigations) to enforce domain-entity & contract-first design, acceptance tests/evals & baselines before coding, root-cause fixes, verifiable small loops, and real-artifact evidence. Skip for trivial lookups or casual chat.
+description: 自动应用于非平凡工程与实验任务的 AI 方法论纪律（实验设计、评测、对比测试、消融、benchmark、规划执行、功能开发、根因排错、性能调优、重构迁移、长跑任务）。开发先定领域实体、状态不变量、调用方契约与验收题；实验与调优必先验证并冻结评测器、采对照组基线、单变量按机理假设迭代、未过噪声必回退并记 TSV；排错先复现并做运行时取证，非平凡工作先造可复跑脚本，同一前提连败两次强制质疑前提；代码追求低阅读负载与先删后加；交付只认真实产物与带样本/分布/瓶颈解释的实测指标。Use automatically on non-trivial engineering and experiment tasks (experiments, evals, benchmarks, ablations, planning, features, debugging, perf, refactors, migrations) to enforce entity/contract-first design, frozen experiment gates and baselines, runtime forensics, build-the-lever scripts, root-cause fixes, low reader load, and real-artifact evidence. Skip for trivial lookups or casual chat.
 ---
 
 # engineering-rigor
 
-把工程纪律焊进日常执行，而不是靠「更努力一点」的口号。简单问答、查单个命令或一眼明确的单行修改直接答完，不套整套流程。
+把工程与实验纪律焊进日常执行，而不是靠「更努力一点」的口号。简单问答、查单个命令或一眼明确的单行修改直接答完，不套整套流程。
 
 ## 1. 先定目标、领域实体、契约与验收题（Frame before coding）
 
-动手写实现前，先对齐三件事（小任务心里对齐即可，中大型任务简要列出）：
+动手写实现或跑实验前，先对齐三件事（小任务心里对齐即可，中大型任务简要列出）：
 
 - **领域实体与调用方契约先行（Entity & contract first）**：写业务逻辑前，先把核心**领域实体、关系、状态流转与不变量**建模成清晰的数据结构（用结构、枚举或联合类型承载规则，替代散落的 `if/else`，把非法状态做成不可表示）；跨函数或跨模块改动时，先从**调用方视角**敲定实体 Schema、接口签名与模块边界，再填内部实现。
-- **验收试题与基线先行（Tests/evals & baseline first）**：写代码前先把**可证伪的完成谓词（Definition of Done）**落成具体的验收测试、评测用例或校验脚本（覆盖正常路径、边界与反例），先钉死“考题”再写实现，绝不写完代码后对着结果放水改标准；涉及性能优化、迁移或效果对比时，**先采变更前基线**。
+- **验收试题与基线先行（Tests/evals & baseline first）**：写代码前先把**可证伪的完成谓词（Definition of Done）**落成具体的验收测试、评测用例或校验脚本（覆盖正常路径、边界与反例），先钉死“考题”再写实现，绝不写完代码后对着结果放水改标准；涉及实验、性能优化、迁移或效果对比时，**先采变更前基线**。
 - **风险分级与第一性结构**：区分**单向门**（领域实体模型、持久化格式、公开接口、跨模块契约）与**可逆步**；单向门投入更多设计与验证，机械改动偏向删除与最小变更，不搞过度设计。如果需求本该是第一天的架构假设，优先顺着结构改干净，不靠补丁层层套壳。
 
-## 2. 根因排错与质疑前提（Root cause & attack the premise）
+## 2. 实验与指标爬山硬门禁（Experiment Gate & Hillclimb Loop）
+
+凡是做**实验、模型/提示词对比、参数调优、算法消融或性能优化**，严禁直接上手乱试，必须过完下面五道门：
+
+1. **先证评测器灵敏度，再冻结（Prove & freeze harness）**：跑第一轮实验前，先用明显好/坏或难/易对照样本跑一遍评测脚本，证明指标能稳定拉开差距、不是噪声或空测；评测脚本必须打印**错误计数 + 实际完成工作量计数**。验证通过后**冻结评测脚本与测试集**，实验期间禁止修改考题。
+2. **先采对照组基线（Baseline before first edit）**：用冻结后的评测命令跑出变更前基线（含样本数、中位数/区间与回归门状态）。**没有基线不准开始第一轮实验。**
+3. **单一变量 + 机理假设（One hypothesis, one change）**：每次只改一个变量，先写清具体的因果机理（例如「把 X 移出启动路径，因为它阻塞首屏」），禁止把多个未验证改动打包一起跑、也禁止无假设瞎调参。
+4. **过噪声才保留，否则彻底回退（Keep or revert）**：每次改完立刻重跑同一冻结评测命令 + 回归测试；收益超过波动噪声且回归全绿才保留，否则**完整回退**，绝不叠加未验证改动。正确性与简洁性高于分数。
+5. **逐轮记入实验台账**：无论保留还是回退，每次迭代按同目录下 `references/experiment-log-template.tsv` 记录一行（`id / hypothesis / change / before / after / delta / regression / verdict / evidence`），开始下一轮前先读台账防重复试错。
+
+## 3. 根因排错、运行时取证与先造杠杆（Forensics, root cause & build the lever）
 
 - **先复现再修**：修 bug 先写最小复现脚本或失败测试（验证未打补丁时确实失败，打完确实通过）。
+- **运行时取证（Runtime forensics）**：指标不涨、卡顿、内存增长或线上异常，**不靠读代码脑补**；直接对真实运行的进程或样本抓一手信号（CPU profile、heap snapshot、trace、bad case 原始输入输出、或最小只读插桩），先把大产物归约出直接证据，再映射回 `file:line`。
+- **先造可复跑工具（Build the lever）**：非平凡的排查、批量修改、迁移或核查，先手工验证第一例，再写一个最小可重跑脚本或检查器来执行和验真；工具本身就是审阅者可复跑的证据（写最小脚本，绝不造框架）。
 - **追到首次出错点**：一路回溯到系统第一次偏离预期的地方修根因；防御性判断只放在合法系统边界（CLI 参数、配置、网络、外部 API），不用 try/catch 或静默兜底掩盖内部逻辑错误。
-- **连败两次必须质疑前提**：只要**连续 2 次基于同一前提的修复失败**，立刻停手。把那条被默认成立的隐含前提写成一句话，设计一个能直接证明该前提真假的观测或实验，先测前提再写第三次改动。
+- **连败两次必须质疑前提（Attack the premise）**：只要**连续 2 次基于同一前提的修复或实验失败**，立刻停手。把那条被默认成立的隐含前提写成一句话，设计一个能直接证明该前提真假的观测或实验，先测前提再写第三次改动。
 
-## 3. 小步可验闭环（Verifiable small-step loop）
+## 4. 低阅读负载与小步可验闭环（Low reader load & small loops）
 
-多步改动、重构或迁移不要攒到最后一把测：
+- **小步微实验**：多步改动拆成可独立验证的原子单元，**风险最高/最未知的排前面**，操作尽量做成幂等；单向门架构分歧用 2 个轻量原型实测对比，不靠空谈拍脑袋。
+- **降低阅读与追踪负载（Minimize reader load）**：砍掉只有单一调用方的包装层与透传方法，收紧可变状态作用域（返回值 > 局部 > 字段 > 模块 > 全局），用派生替代手工同步。自检标准：新读者（人或 Agent）能否在 30 秒内答出「X 从哪来、谁会改 X」。
+- **先删后加、同波次清旧接口（Subtract & migrate cleanly）**：重构前先删死代码；引入新内部接口时在同一波次迁移调用方并删除旧实现，不在仓库里留下多套并行旧路径误导后续人或 Agent。
 
-1. 拆成可独立验证的原子单元，**风险最高/最未知的排前面**，操作尽量做成幂等。
-2. 每个单元跑一次微实验：**假设 → 最小改动 → 在真实产物上校验 → 达标保留 / 未达标回退**。
-3. 方案遇到单向门分歧时，宁可用 2 个轻量原型跑出实测结果对比，不靠空谈拍脑袋。
-
-## 4. 拿真实证据说话（Prove it works & explain the number）
+## 5. 拿真实证据说话（Prove it works & explain the number）
 
 宣称完成前，必须对照**真实产物**验证（跑真实命令/测试/功能、读真实输出、检查 diff）。代理信号（"能编译"、文件 mtime、缓存结果、口头自述）不算验证。写测试测**外部可观测行为**，不锁死私有实现细节。
 
@@ -37,13 +47,13 @@ description: 自动应用于非平凡工程任务的 AI 方法论纪律（功能
 
 - **决策阈值与噪声下限**：跑之前就明确差多少才算有效；若多次运行波动大于宣称差值，直接判不确定。
 - **样本数与分布**：至少给出重复次数与区间/中位数，不只报最好的一次。
-- **实测瓶颈（"为什么不能再快一倍？"）**：用 profiler / 计数器 / 日志指出限制上限的资源或路径，不靠读代码猜。
-- **排除混淆项**：核查是否测进了报错短路、缓存命中、未执行路径、未调优对照组或占比过小的微片段。
+- **实测瓶颈（"为什么不能再快/再好一倍？"）**：用 profiler / bad case 抽样 / 计数器 / 日志指出限制上限的资源或路径，不靠读代码猜。
+- **排除混淆项**：核查是否测进了报错短路、缓存命中、数据泄漏、未执行路径、未调优对照组或占比过小的微片段。
 
 给出明确结论标签：**`VERIFIED`**、**`NOT VERIFIED`** 或 **`INCONCLUSIVE`**——存疑就是未验证，绝不包装成通过。
 
-## 5. 协作卫生与长任务台账（Context & decision trail）
+## 6. 协作卫生与长任务台账（Context & decision trail）
 
 - **保护主上下文**：大范围扫描、批量核查或冗长日志尽量交给脚本或子代理，主线程只留精炼结论与指针。
 - **可逆操作不空等**：可逆的工程步骤直接推进并呈交结果；只有不可逆变更、外部副作用或关键产品偏好才停下来确认。
-- **长跑/无人值守决策日志**：跨阶段或需要事后审计的任务，按同目录下 `references/decision-log-template.tsv` 维护单文件 TSV 台账（`ts / phase / decision / why / evidence / result`），`evidence` 栏只放可回溯指针（commit SHA、`file:line`、日志或产物路径），不写长段散文。
+- **长跑/无人值守决策日志**：跨阶段任务按同目录下 `references/decision-log-template.tsv`（实验爬山按 `references/experiment-log-template.tsv`）维护单文件 TSV 台账，`evidence` 栏只放可回溯指针（commit SHA、`file:line`、日志或产物路径），不写长段散文。
