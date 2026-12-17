@@ -20,7 +20,7 @@ assert.ok(
 const sdkEntry = resolve(process.env.PI_SDK_ENTRY);
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const piBin = process.env.PI_BIN || "pi";
-const root = mkdtempSync(join(tmpdir(), "sean-tools-pi-test-"));
+const root = mkdtempSync(join(tmpdir(), "sean-skills-pi-test-"));
 const cwd = join(root, "workspace");
 const packageDir = join(root, "portable package");
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -42,6 +42,7 @@ try {
   const mpByName = Object.fromEntries(
     marketplace.plugins.map((entry) => [entry.name, entry]),
   );
+  assert.equal(pkg.name, "sean-skills");
   assert.equal(pkg.version, marketplace.version);
   assert.equal(toolsPlugin.version, mpByName["sean-tools"].version);
   assert.equal(craftPlugin.version, mpByName["sean-craft"].version);

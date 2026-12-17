@@ -24,7 +24,7 @@ To get later versions: `claude plugin marketplace update sean-skills && claude p
 pi install git:github.com/lyfuci/sean-skills
 ```
 
-Run `/reload` in an existing Pi session, then invoke `/skill:open-folder <path>`.
+Run `/reload` in an existing Pi session, then invoke `/skill:open-folder <path>` or the `sean-craft` skills (`/skill:engineering-rigor`, `/skill:sharpen-goal`, `/skill:adversarial-audit`, `/skill:distill-and-clean`; they also activate automatically or via plain-language requests).
 To use a local checkout instead, run `pi install ./sean-skills` from its parent directory.
 Update a git install with `pi update git:github.com/lyfuci/sean-skills`.
 
