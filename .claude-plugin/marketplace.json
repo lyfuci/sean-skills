@@ -5,7 +5,7 @@
     "url": "https://github.com/lyfuci"
   },
   "description": "Portable AI agent skills and small desktop tools (Claude Code, Pi, Antigravity, Codex, etc.).",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "plugins": [
     {
       "name": "sean-tools",
