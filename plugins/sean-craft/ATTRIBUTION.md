@@ -12,4 +12,14 @@ Key adapted concepts include:
 - `adversarial-audit`: distilled from `interrogate`, `blast-radius`, `why`, and `arena`.
 - `distill-and-clean`: distilled from `correct`, `no-prose`, `reflect`, `unslop`, `bro`, and `principle-encode-lessons-in-structure`.
 
-`sean-craft` reorganizes these practices into 7 harness-agnostic skills plus a single-source always-on skill router (`rules/sean-craft-router.md`) wired natively across Antigravity (`rules/`), Claude Code (`SessionStart` hook), and Pi (zero-dependency `before_agent_start` extension).
+`sean-craft` reorganizes these practices into 8 harness-agnostic skills plus a single-source always-on skill router (`rules/sean-craft-router.md`) wired natively across Antigravity (`rules/`), Claude Code (`SessionStart` hook), and Pi (zero-dependency `before_agent_start` extension plus `/ai-scientist` prompt command).
+
+## Scientific Discovery Workflow (`ai-scientist`)
+
+The `ai-scientist` skill and command synthesize published research methodology and system design principles from all three generations of Sakana AI's AI Scientist research program:
+
+- **The AI Scientist (v1)** (Lu et al., 2024, `arXiv:2408.06292`, `SakanaAI/AI-Scientist`): literature-checked ideation with self-reflection, baseline-first iterative experimentation, citation gathering, and NeurIPS/ICLR-calibrated structured peer review with multi-perspective ensembling.
+- **The AI Scientist-v2** (Yamada et al., 2025, `arXiv:2504.08066`, `SakanaAI/AI-Scientist-v2`): template-free research brief ideation, 4-stage progressive agentic tree search (initial implementation, baseline tuning, creative research, ablation studies) with bounded debug depth and multi-seed evaluation, and VLM-based figure and layout review.
+- **The Agentic Scientist / AI-Scientist-v3** (Sakana AI, 2026, `arXiv:2610.18933`, `SakanaAI/AI-Scientist-v3`, Apache-2.0): coding-agent orchestration over a unified run directory, immutable task/evaluator snapshots and sealed final evaluation, dual-rubric idea bundles (`metric` + `implementation`), dual memory (`memory.md` + gated forward-looking `conclusions.md`), honest no-winner / non-qualified reporting, read-only post-hoc mechanistic analysis, machine-checkable `@evidence[[...]]` grounding, and read-only evidence audits treating manuscript prose as untrusted data.
+
+`plugins/sean-craft/skills/ai-scientist/` is independently authored original methodology documentation under this repository's MIT License; no source code, templates, or verbatim prompts are copied from upstream AI-Scientist repositories. Following sound academic integrity practices (and the spirit of AI Scientist disclosure norms), the skill mandates prominent AI-assistance disclosure in any resulting manuscript or public report.

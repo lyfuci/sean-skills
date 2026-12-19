@@ -13,7 +13,7 @@ claude plugin install sean-craft@sean-skills
 Start a new session (or run `/reload-plugins`), then check:
 
 - `claude plugin list` shows `sean-tools@sean-skills` and `sean-craft@sean-skills` as enabled
-- `/sean-tools:open-folder` and `/sean-craft:craft` (plus `engineering-rigor`, `agent-harness`, `human-sync`, `sharpen-goal`, `adversarial-audit`, `distill-and-clean`) are available
+- `/sean-tools:open-folder`, `/sean-craft:ai-scientist`, and `/sean-craft:craft` (plus `engineering-rigor`, `agent-harness`, `human-sync`, `sharpen-goal`, `adversarial-audit`, `distill-and-clean`) are available
 - `sean-craft` ships a `SessionStart` hook (`hooks/hooks.json`) that injects `rules/sean-craft-router.md` into session context automatically—no manual edits to `CLAUDE.md` required
 - `echo "$PATH" | tr ':' '\n' | grep claude/plugins` shows `sean-tools`'s `bin/` directory
 
@@ -25,11 +25,11 @@ To get later versions: `claude plugin marketplace update sean-skills && claude p
 pi install git:github.com/lyfuci/sean-skills
 ```
 
-Run `/reload` in an existing Pi session, then invoke `/skill:open-folder <path>`, `/skill:craft`, or individual `sean-craft` skills (`/skill:engineering-rigor`, `/skill:agent-harness`, `/skill:human-sync`, `/skill:sharpen-goal`, `/skill:adversarial-audit`, `/skill:distill-and-clean`).
+Run `/reload` in an existing Pi session, then invoke `/ai-scientist [phase] [topic or run_dir]` directly (via the bundled prompt template), or invoke `/skill:ai-scientist`, `/skill:open-folder <path>`, `/skill:craft`, and individual `sean-craft` skills (`/skill:engineering-rigor`, `/skill:agent-harness`, `/skill:human-sync`, `/skill:sharpen-goal`, `/skill:adversarial-audit`, `/skill:distill-and-clean`).
 To use a local checkout instead, run `pi install ./sean-skills` from its parent directory.
 Update a git install with `pi update git:github.com/lyfuci/sean-skills`.
 
-Pi discovers both the skills and the tiny zero-dependency router extension (`pi-extension/sean-craft-router.mjs`) through the root `package.json`. The extension injects the same single-source `plugins/sean-craft/rules/sean-craft-router.md` on `before_agent_start`, so automatic skill routing works out of the box without touching `~/.pi/agent/AGENTS.md` or installing a separate rules plugin. To opt out of the router extension while keeping the skills, configure `"extensions": []` on the package entry in Pi's `settings.json`.
+Pi discovers the skills, the `/ai-scientist` prompt command (`pi-prompts/ai-scientist.md`), and the tiny zero-dependency router extension (`pi-extension/sean-craft-router.mjs`) through the root `package.json`. The extension injects the same single-source `plugins/sean-craft/rules/sean-craft-router.md` on `before_agent_start`, so automatic skill routing works out of the box without touching `~/.pi/agent/AGENTS.md` or installing a separate rules plugin. To opt out of the router extension while keeping the skills, configure `"extensions": []` on the package entry in Pi's `settings.json`.
 
 Pi does not add the bundled `bin/` directory to PATH. The `open-folder` skill resolves its script relative to `SKILL.md` without changing the user's working directory. No install hooks or npm runtime dependencies are required. The shell scripts require Bash 4+ (`open-folder`; on native Windows use Git Bash/MSYS/Cygwin; on macOS use Homebrew Bash 4+).
 
@@ -49,7 +49,7 @@ agy plugin install ./plugins/sean-craft
 agy plugin install ./plugins/sean-tools
 ```
 
-Run `agy plugin list` to verify `sean-craft` loads **1 rule + 7 skills** and `sean-tools` loads **1 skill** (no manual edits to `GEMINI.md` required).
+Run `agy plugin list` to verify `sean-craft` loads **1 rule + 8 skills** and `sean-tools` loads **1 skill** (no manual edits to `GEMINI.md` required). Invoke `/ai-scientist` directly in Antigravity to run or resume the full scientific discovery pipeline.
 
 ## Install in other agent clients (Codex / etc.)
 
@@ -68,7 +68,7 @@ Because `open-folder`'s `SKILL.md` resolves `../../bin/open-folder` relative to 
 | Plugin | What it gives you |
 | --- | --- |
 | `sean-tools` | `open-folder`: open any path, or a well-known folder such as `桌面/report.xlsx`, in the system file manager, selecting files; suggests similarly named entries when a path is missing. WSL, Windows (Git Bash), macOS, Linux. Skill: `/sean-tools:open-folder` (Claude Code) / `/skill:open-folder` (Pi). |
-| `sean-craft` | Seven harness-agnostic AI engineering methodology skills + a single-source always-on skill router (`rules/sean-craft-router.md`) distilled from `@poteto`'s [`pstack`](https://github.com/backnotprop/pstack) (MIT):<br>• `craft`: explicit end-to-end orchestrator (`/craft`) that sequences the sub-skills below with pre-flight receipts.<br>• `engineering-rigor`: domain entities, invariants & caller contracts first; **Experiment Gate & hillclimb loop** (prove & freeze harness, baseline first, single-variable mechanistic hypotheses, keep-or-revert, `experiment-log-template.tsv`); **runtime forensics** & **build-the-lever** rerunnable scripts; root-cause fixes & premise checks after 2 failed attempts; low reader load & subtract-before-add; real-artifact evidence with sample/spread/limiter reporting.<br>• `agent-harness`: make repos agent-friendly (deterministic CLI/JSON/`--dry-run`, isolated instances, `doctor` checks, low reader load) and generate/maintain project-local verification skills (`Launch/Doctor/Drive/Evidence/Cleanup` + `features/` user-POV maps).<br>• `human-sync`: calibrate explanations to reader background, anchor unfamiliar jargon in plain words on first use, layered delivery (conclusions & observable changes first), progressive diagrams for 3+ moving parts, decision-ready catch-up cards, and single-mode Diátaxis docs.<br>• `sharpen-goal`: restate goals, reframe fuzzy concepts with domain vocabulary, and sharpen prompts/experiment plans into falsifiable specs before coding.<br>• `adversarial-audit`: history-aware blast-radius check and evidence-only adversarial review (unproven findings dropped).<br>• `distill-and-clean`: encode recurring lessons into types/lints/scripts/tests instead of bloated prose, prune agent docs, and strip AI tells from writing. |
+| `sean-craft` | Eight harness-agnostic AI engineering & scientific discovery skills + a single-source always-on skill router (`rules/sean-craft-router.md`) distilled from `@poteto`'s [`pstack`](https://github.com/backnotprop/pstack) (MIT) and Sakana AI's AI-Scientist v1/v2/v3 research program:<br>• `ai-scientist`: end-to-end automated scientific discovery command (`/ai-scientist` in Pi/AGY/Claude Code, `/sean-craft:ai-scientist`, `/skill:ai-scientist`) synthesizing AI-Scientist v1, v2, and v3 — frozen task/evaluator contracts, literature-checked ideation with dual (`metric` + `implementation`) rubrics, progressive tree-search investigation with dual memory (`memory.md` + gated `conclusions.md`), controlled multi-seed ablations, sealed final evaluation with honest no-winner / non-qualified reporting, read-only post-hoc forensics, `@evidence[[...]]`-grounded report or LaTeX paper writing with visual figure audit and AI disclosure, and independent read-only evidence audit plus NeurIPS/ICLR peer review.<br>• `craft`: explicit end-to-end orchestrator (`/craft`) that sequences the sub-skills below with pre-flight receipts.<br>• `engineering-rigor`: domain entities, invariants & caller contracts first; **Experiment Gate & hillclimb loop** (prove & freeze harness, baseline first, single-variable mechanistic hypotheses, keep-or-revert, `experiment-log-template.tsv`); **runtime forensics** & **build-the-lever** rerunnable scripts; root-cause fixes & premise checks after 2 failed attempts; low reader load & subtract-before-add; real-artifact evidence with sample/spread/limiter reporting.<br>• `agent-harness`: make repos agent-friendly (deterministic CLI/JSON/`--dry-run`, isolated instances, `doctor` checks, low reader load) and generate/maintain project-local verification skills (`Launch/Doctor/Drive/Evidence/Cleanup` + `features/` user-POV maps).<br>• `human-sync`: calibrate explanations to reader background, anchor unfamiliar jargon in plain words on first use, layered delivery (conclusions & observable changes first), progressive diagrams for 3+ moving parts, decision-ready catch-up cards, and single-mode Diátaxis docs.<br>• `sharpen-goal`: restate goals, reframe fuzzy concepts with domain vocabulary, and sharpen prompts/experiment plans into falsifiable specs before coding.<br>• `adversarial-audit`: history-aware blast-radius check and evidence-only adversarial review (unproven findings dropped).<br>• `distill-and-clean`: encode recurring lessons into types/lints/scripts/tests instead of bloated prose, prune agent docs, and strip AI tells from writing. |
 
 `wsl-tools` and `local-tools` were earlier names of `sean-tools`; the marketplace's `renames` entry moves existing installs over.
 
@@ -76,8 +76,9 @@ Because `open-folder`'s `SKILL.md` resolves `../../bin/open-folder` relative to 
 
 ```
 LICENSE                             MIT License
-package.json                        Pi package manifest; exposes shared skills + router extension
+package.json                        Pi package manifest; exposes shared skills, prompts + router extension
 pi-extension/sean-craft-router.mjs  Zero-dep Pi extension injecting rules/sean-craft-router.md
+pi-prompts/ai-scientist.md          Pi top-level /ai-scientist slash command invoking the skill
 .claude-plugin/marketplace.json     Claude Code marketplace
 plugins/<plugin>/
   .claude-plugin/plugin.json        Claude Code plugin manifest
@@ -125,4 +126,4 @@ The smoke test uses a temporary HOME/config/cache and a package path containing 
 ## Attribution & License
 
 - [MIT](LICENSE)
-- `plugins/sean-craft` adapts and distills AI engineering methodology concepts from Lauren Tan (`@poteto`)'s `pstack` (upstream `cursor/plugins/pstack`, standalone mirror [backnotprop/pstack](https://github.com/backnotprop/pstack), MIT License). See [`plugins/sean-craft/ATTRIBUTION.md`](plugins/sean-craft/ATTRIBUTION.md).
+- `plugins/sean-craft` adapts and distills AI engineering methodology concepts from Lauren Tan (`@poteto`)'s `pstack` (upstream `cursor/plugins/pstack`, standalone mirror [backnotprop/pstack](https://github.com/backnotprop/pstack), MIT License), and synthesizes scientific discovery methodology across Sakana AI's AI-Scientist v1 (`arXiv:2408.06292`), v2 (`arXiv:2504.08066`), and v3 (`arXiv:2610.18933`) into original MIT skill documentation. See [`plugins/sean-craft/ATTRIBUTION.md`](plugins/sean-craft/ATTRIBUTION.md).
