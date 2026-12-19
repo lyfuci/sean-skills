@@ -28,6 +28,7 @@ const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const EXPECTED_SKILLS = [
   "adversarial-audit",
   "agent-harness",
+  "ai-scientist",
   "craft",
   "distill-and-clean",
   "engineering-rigor",
@@ -36,12 +37,15 @@ const EXPECTED_SKILLS = [
   "sharpen-goal",
 ];
 
+const EXPECTED_PROMPTS = ["ai-scientist"];
+
 try {
   mkdirSync(cwd);
   mkdirSync(packageDir);
   for (const entry of [
     "package.json",
     "pi-extension",
+    "pi-prompts",
     "plugins",
     ".claude-plugin",
   ]) {
@@ -73,6 +77,7 @@ try {
   assert.equal(pkg.private, true);
   assert.deepEqual(pkg.pi, {
     extensions: ["./pi-extension/sean-craft-router.mjs"],
+    prompts: ["./pi-prompts/*.md"],
     skills: ["./plugins/sean-tools/skills", "./plugins/sean-craft/skills"],
   });
   assert.equal(pkg.scripts, undefined);
@@ -86,6 +91,7 @@ try {
     join(packageDir, "plugins/sean-craft/rules/sean-craft-router.md"),
   );
   assert.ok(expectedRouterBody.includes("engineering-rigor"));
+  assert.ok(expectedRouterBody.includes("ai-scientist"));
   assert.ok(!expectedRouterBody.includes("trigger: always_on"));
 
   const handlers = new Map();
@@ -138,7 +144,7 @@ try {
     cwd,
     agentDir: process.env.PI_CODING_AGENT_DIR,
     noExtensions: false,
-    noPromptTemplates: true,
+    noPromptTemplates: false,
     noThemes: true,
     noContextFiles: true,
   });
@@ -151,6 +157,21 @@ try {
       "pi-extension/sean-craft-router.mjs",
     ),
   );
+  const promptResult = loader.getPrompts();
+  assert.equal(
+    promptResult.diagnostics.length,
+    0,
+    JSON.stringify(promptResult.diagnostics),
+  );
+  assert.deepEqual(
+    promptResult.prompts.map((prompt) => prompt.name).sort(),
+    EXPECTED_PROMPTS,
+  );
+  const aiScientistPrompt = promptResult.prompts.find(
+    (prompt) => prompt.name === "ai-scientist",
+  );
+  assert.ok(aiScientistPrompt);
+  assert.ok(aiScientistPrompt.content.includes("ai-scientist"));
   const { skills, diagnostics } = loader.getSkills();
   assert.equal(diagnostics.length, 0, JSON.stringify(diagnostics));
   assert.deepEqual(
@@ -233,9 +254,10 @@ try {
   runPi("remove", source);
   await loader.reload();
   assert.equal(loader.getSkills().skills.length, 0);
+  assert.equal(loader.getPrompts().prompts.length, 0);
   assert.equal(loader.getExtensions().extensions.length, 0);
   console.log(
-    `PASS: install, ${EXPECTED_SKILLS.length} skills + router extension, Claude hook (standard & pure-bash), ${comparisons} dry-run comparisons, Claude PATH invocation, and uninstall.`,
+    `PASS: install, ${EXPECTED_SKILLS.length} skills + ${EXPECTED_PROMPTS.length} prompt + router extension, Claude hook (standard & pure-bash), ${comparisons} dry-run comparisons, Claude PATH invocation, and uninstall.`,
   );
 } finally {
   rmSync(root, { recursive: true, force: true });

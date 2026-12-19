@@ -1,16 +1,19 @@
 {
   "name": "sean-skills",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "license": "MIT",
   "repository": "https://github.com/lyfuci/sean-skills",
-  "description": "Portable AI engineering methodology skills, always-on skill router, and desktop tools, shared across Claude Code, Pi, Antigravity, and Codex.",
+  "description": "Portable AI engineering & scientific discovery skills, always-on skill router, /ai-scientist command, and desktop tools, shared across Claude Code, Pi, Antigravity, and Codex.",
   "keywords": [
     "pi-package"
   ],
   "pi": {
     "extensions": [
       "./pi-extension/sean-craft-router.mjs"
+    ],
+    "prompts": [
+      "./pi-prompts/*.md"
     ],
     "skills": [
       "./plugins/sean-tools/skills",

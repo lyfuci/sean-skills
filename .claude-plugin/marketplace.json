@@ -5,7 +5,7 @@
     "url": "https://github.com/lyfuci"
   },
   "description": "Portable AI agent skills and small desktop tools (Claude Code, Pi, Antigravity, Codex, etc.).",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "plugins": [
     {
       "name": "sean-tools",
@@ -25,12 +25,14 @@
     {
       "name": "sean-craft",
       "source": "./plugins/sean-craft",
-      "description": "Portable AI engineering methodology skills and always-on skill router distilled from @poteto's pstack: domain-entity & contract-first design, experiment gates & hillclimb loops, runtime forensics, agent-friendly verification harnesses, human-calibrated communication, adversarial audits, and structural rule encoding.",
-      "version": "0.2.0",
+      "description": "Portable AI engineering & scientific discovery skills and always-on skill router distilled from @poteto's pstack and AI-Scientist v1/v2/v3: domain-entity & contract-first design, experiment gates & hillclimb loops, end-to-end /ai-scientist research workflow (tree search, multi-seed ablations, sealed eval, evidence-grounded papers & peer review), runtime forensics, agent-friendly verification harnesses, human-calibrated communication, adversarial audits, and structural rule encoding.",
+      "version": "0.3.0",
       "displayName": "Sean's AI craft",
       "keywords": [
         "engineering",
         "methodology",
+        "ai-scientist",
+        "research",
         "verification",
         "review",
         "rigor",

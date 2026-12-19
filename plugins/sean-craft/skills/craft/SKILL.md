@@ -20,6 +20,7 @@ description: 端到端 AI 工程方法论总入口与流程护航器。用户显
 | 任务类型 | 串联顺序 | 每一步怎么过门 |
 | --- | --- | --- |
 | **模糊想法 / 立项规划** | `sharpen-goal` → 等确认 → `engineering-rigor` | 先把目标磨成可证伪规格与完成线，确认后再进执行 |
+| **完整科研发现 / 论文或深度研究报告** | `ai-scientist`（Phase 0→7）→ `human-sync` | 冻结任务契约与基线 → 文献与双轨 Rubric → 树搜索与双层记忆 → 受控消融与封印终评 → 溯源成稿、视觉审图与独立证据审计 |
 | **实验 / 评测 / 对比 / 调优** | `engineering-rigor`（实验门禁 + 运行时取证 + TSV）→ `human-sync` | 必须先证评测器灵敏度并冻结 → 采基线 → 单变量迭代、过噪声才留 → 分层人话汇报结论、波动、瓶颈与下一步 |
 | **功能开发 / Bug 修复 / 重构** | `engineering-rigor` →（若项目无自测闭环则 `agent-harness`）→ `adversarial-audit` → `human-sync` | 实体/契约与验收题先行 → 小步验证 → 对抗审查无实证阻塞 → 清晰交付与待决策卡 |
 | **项目 Agent 友好改造 / 建验证技能** | `agent-harness` → `adversarial-audit` | 端到端实跑通 `Launch → Doctor → Drive → Evidence → Cleanup` 才算交付 |
